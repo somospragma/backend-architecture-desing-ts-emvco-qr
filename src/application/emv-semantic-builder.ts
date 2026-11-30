@@ -513,6 +513,11 @@ export class EMVCoContentSemanticBuilder extends Formatter {
     return this.setSubTag(emvTag.tag, emvTag.subTag ?? "01", value);
   }
 
+  private setSubTagOf(field: EMVField, value: string): this {
+    const emvTag = EMV_FIELD_MAP[field];
+    return this.setSubTag(emvTag.tag, emvTag.subTag ?? "01", value);
+  }
+
   /**
    * @description Set Service code - Tag 92
    */
@@ -656,11 +661,6 @@ export class EMVCoContentSemanticBuilder extends Formatter {
 
     this.qrCode.setSubField(templateTag, subTag, value);
     return this;
-  }
-
-  private setSubTagOf(field: EMVField, value: string): this {
-    const emvTag = EMV_FIELD_MAP[field];
-    return this.setSubTag(emvTag.tag, emvTag.subTag ?? "01", value);
   }
 
   private processTemplateFields(): [string, string][] {

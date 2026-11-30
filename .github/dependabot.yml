@@ -20,6 +20,10 @@ updates:
     cooldown:
       default-days: 7
     versioning-strategy: increase
+    ignore:
+      # Los cambios mayores de las herramientas de desarrollo se hacen a mano, con pruebas y build.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-tooling:
         dependency-type: development

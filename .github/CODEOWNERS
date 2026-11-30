@@ -1,0 +1,5 @@
+# Quién aprueba los cambios. La última regla que coincide gana.
+*                       @somospragma/backend-chapter
+/.github/               @somospragma/backend-chapter
+/package.json           @somospragma/backend-chapter
+/package-lock.json      @somospragma/backend-chapter

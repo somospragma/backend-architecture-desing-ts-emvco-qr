@@ -21,7 +21,7 @@ jobs:
     name: CI
     permissions:
       contents: read
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
     with:
       publish: true
 
@@ -32,7 +32,7 @@ jobs:
       security-events: write
       actions: read
       pull-requests: write
-    uses: ./.github/workflows/security.yml
+    uses: $/.github/workflows/security.yml
 
   publish:
     name: Publicar en npm
@@ -51,13 +51,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24 # trae npm 11, necesario para Trusted Publishing (11.5.1 o superior)
           registry-url: https://registry.npmjs.org
           cache: npm
-
-      # Trusted Publishing exige npm 11.5.1 o superior.
-      - name: Actualizar npm
-        run: npm install --global npm@11
 
       - name: Instalar dependencias
         run: npm ci

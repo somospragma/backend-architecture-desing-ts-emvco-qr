@@ -309,7 +309,7 @@ export class EMVCoContentSemanticBuilder extends Formatter {
    * @description Set Additional channel origin - Tag 62 sub tag 11
    */
   setAdditionalChannelOrigin(value: string) {
-    const emvTag = EMV_FIELD_MAP[EMVField.ADDITIONAL_MERCHANT_TAX_ID];
+    const emvTag = EMV_FIELD_MAP[EMVField.ADDITIONAL_CHANNEL_ORIGIN];
     return this.setSubTag(emvTag.tag, emvTag.subTag ?? "11", value);
   }
 
@@ -513,11 +513,16 @@ export class EMVCoContentSemanticBuilder extends Formatter {
     return this.setSubTag(emvTag.tag, emvTag.subTag ?? "01", value);
   }
 
+  private setSubTagOf(field: EMVField, value: string): this {
+    const emvTag = EMV_FIELD_MAP[field];
+    return this.setSubTag(emvTag.tag, emvTag.subTag ?? "01", value);
+  }
+
   /**
    * @description Set Service code - Tag 92
    */
   setServiceCode(value: string) {
-    return this.setTag(EMV_FIELD_MAP[EMVField.SERVICE_CODE].tag, value);
+    return this.setSubTagOf(EMVField.SERVICE_CODE, value);
   }
 
   /**
@@ -546,41 +551,35 @@ export class EMVCoContentSemanticBuilder extends Formatter {
    * @description Set Product type collection - Tag 94
    */
   setProductTypeCollection(value: string) {
-    return this.setTag(EMV_FIELD_MAP[EMVField.PRODUCT_TYPE_RECAUDO].tag, value);
+    return this.setSubTagOf(EMVField.PRODUCT_TYPE_RECAUDO, value);
   }
 
   /**
    * @description Set Origin account - Tag 95
    */
   setOriginAccount(value: string) {
-    return this.setTag(EMV_FIELD_MAP[EMVField.ORIGIN_ACCOUNT].tag, value);
+    return this.setSubTagOf(EMVField.ORIGIN_ACCOUNT, value);
   }
 
   /**
    * @description Set Destination account - Tag 96
    */
   setDestinationAccount(value: string) {
-    return this.setTag(EMV_FIELD_MAP[EMVField.DESTINATION_ACCOUNT].tag, value);
+    return this.setSubTagOf(EMVField.DESTINATION_ACCOUNT, value);
   }
 
   /**
    * @description Set Destination account reference - Tag 97
    */
   setDestinationAccountReference(value: string) {
-    return this.setTag(
-      EMV_FIELD_MAP[EMVField.DESTINATION_ACCOUNT_REF].tag,
-      value
-    );
+    return this.setSubTagOf(EMVField.DESTINATION_ACCOUNT_REF, value);
   }
 
   /**
    * @description Set Product type transference - Tag 98
    */
   setProductTypeTransference(value: TypeConditionValue) {
-    return this.setTag(
-      EMV_FIELD_MAP[EMVField.PRODUCT_TYPE_TRANSFER].tag,
-      value
-    );
+    return this.setSubTagOf(EMVField.PRODUCT_TYPE_TRANSFER, value);
   }
 
   /**

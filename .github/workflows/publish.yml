@@ -1,8 +1,8 @@
 # Publicación en npm (@pragmasa/emvcode) al llegar a main:
 #   1. Calidad (ci.yml) en paralelo con Seguridad (security.yml).
 #   2. Publicar: solo si lo anterior pasó y la versión de package.json aún no existe en npm.
-# La publicación usa Trusted Publishing (OIDC) con provenance. Mientras el trusted publisher no esté
-# configurado en npmjs.com, cae al token PRAGMA_NPM_AUTH_TOKEN; cuando lo esté, ese secreto se puede borrar.
+# La publicación usa Trusted Publishing (OIDC) con provenance y no lleva ningún token.
+# Requiere el trusted publisher de @pragmasa/emvcode en npmjs.com (repo y workflow publish.yml).
 name: Publish npm package
 
 on:
@@ -79,5 +79,3 @@ jobs:
       - name: Publicar
         if: steps.version.outputs.published == 'false'
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.PRAGMA_NPM_AUTH_TOKEN }}

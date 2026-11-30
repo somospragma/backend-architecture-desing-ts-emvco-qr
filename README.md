@@ -327,7 +327,7 @@ const qrBase64 = QRCodeService.createBase64({ content: payload, errorCorrectionL
 | Export | Uso |
 | --- | --- |
 | `EMVCoContentSemanticBuilder` / `EMVCoContentBuilder` | Construcción de payloads. |
-| `EMVTag`, `TagType`, `EMVTagValue`, `EMVTagRegistry`, `EMVField`, `keyType`, `TypeConditionValue` | Tipos, registro y campos EMV. |
+| `EMVTag`, `TagType`, `EMVTagValue`, `EMVTagRegistry`, `EMVField`, `keyType`, `TypeCondition`, `TypeConditionValue` | Tipos, registro y campos EMV. |
 | `QRCodeService`, `QRConfig` | Codificación y decodificación QR. |
 | `CRCService`, `HashCodeBuilder`, `BinaryHexConverter`, `BinaryToPng` | Servicios y conversiones. |
 | `EMVTLVService` | Export legacy para parsear/stringificar TLV y convertirlo a/desde Base64 QR. |

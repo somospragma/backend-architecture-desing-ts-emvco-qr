@@ -9,7 +9,7 @@ export {
   EMVTagValue,
 } from "./domain/emv/value-objects/emv-tag";
 export { EMVTagRegistry } from "./domain/emv/services/emv-tag-registry";
-export { EMVField, keyType, TypeConditionValue } from "./domain/emv/entities/emv-field";
+export { EMVField, TypeCondition, keyType, TypeConditionValue } from "./domain/emv/entities/emv-field";
 
 // Domain Layer - QR
 export { QRCodeService, QRConfig } from "./domain/qr/services/qr-code-service";

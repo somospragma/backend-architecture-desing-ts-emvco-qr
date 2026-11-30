@@ -1,6 +1,7 @@
 import { EMVCoContentSemanticBuilder } from '../../application/emv-semantic-builder';
 import { EMVField, TypeCondition } from '../../domain/emv/entities/emv-field';
 import { EMVTagRegistry } from '../../domain/emv/services/emv-tag-registry';
+import { TypeCondition as PublicTypeCondition } from '../../index';
 
 describe('EMVCoContentSemanticBuilder', () => {
     let builder: EMVCoContentSemanticBuilder;
@@ -143,9 +144,10 @@ describe('EMVCoContentSemanticBuilder', () => {
         });
     });
 
-    describe('Other Fields - KNOWN BUGS (Source code uses setTag for Template fields)', () => {
-        it('should throw error when setting service code (Bug: Tag 92 is template)', () => {
-            expect(() => builder.setServiceCode('123')).toThrow(/is a template/);
+    describe('Other Fields', () => {
+        it('should set service code in tag 92 sub tag 01', () => {
+            expect(builder.setServiceCode('123')).toBe(builder);
+            expect(builder.build()).toContain('92070103123');
         });
 
         it('should set transaction ID', () => {
@@ -163,18 +165,38 @@ describe('EMVCoContentSemanticBuilder', () => {
             builder.setReferenceOrMobile('REF123');
         });
 
-        it('should throw error when setting product type collection (Bug: Tag 94 is template)', () => {
-            expect(() => builder.setProductTypeCollection('PROD1')).toThrow(/is a template/);
+        it('should set product type collection in tag 94 sub tag 01', () => {
+            expect(builder.setProductTypeCollection('PROD1')).toBe(builder);
+            expect(builder.build()).toContain('94090105PROD1');
         });
 
-        it('should throw error when setting origin/dest accounts (Bug: Tags 95-97 are templates)', () => {
-            expect(() => builder.setOriginAccount('ORIGIN1')).toThrow(/is a template/);
-            expect(() => builder.setDestinationAccount('DEST1')).toThrow(/is a template/);
-            expect(() => builder.setDestinationAccountReference('DESTREF1')).toThrow(/is a template/);
+        it('should set origin and destination accounts in tags 95-97 sub tag 01', () => {
+            builder
+                .setOriginAccount('ORIGIN1')
+                .setDestinationAccount('DEST1')
+                .setDestinationAccountReference('DESTREF1');
+            const qr = builder.build();
+            expect(qr).toContain('95110107ORIGIN1');
+            expect(qr).toContain('96090105DEST1');
+            expect(qr).toContain('97120108DESTREF1');
         });
 
-        it('should throw error when setting product type transference (Bug: Tag 98 is template)', () => {
-            expect(() => builder.setProductTypeTransference(TypeCondition._01)).toThrow(/is a template/);
+        it('should set product type transference in tag 98 sub tag 01', () => {
+            expect(builder.setProductTypeTransference(TypeCondition._01)).toBe(builder);
+            expect(builder.build()).toContain('9806010201');
+        });
+
+        it('should write the channel origin in sub tag 62-11 without overwriting the tax id', () => {
+            builder.setAdditionalMerchantTaxId('TAX123').setAdditionalChannelOrigin('WEB');
+            const qr = builder.build();
+            expect(qr).toContain('1006TAX123');
+            expect(qr).toContain('1103WEB');
+        });
+
+        it('should export TypeCondition from the package entry point', () => {
+            expect(PublicTypeCondition._02).toBe('02');
+            builder.setVATCondition(PublicTypeCondition._02);
+            expect(builder.build()).toContain('8106010202');
         });
 
         it('should set discount application', () => {

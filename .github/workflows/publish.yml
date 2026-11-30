@@ -1,46 +1,87 @@
+# Publicación en npm (@pragmasa/emvcode) al llegar a main:
+#   1. Calidad (ci.yml) en paralelo con Seguridad (security.yml).
+#   2. Publicar: solo si lo anterior pasó y la versión de package.json aún no existe en npm.
+# La publicación usa Trusted Publishing (OIDC) con provenance. Mientras el trusted publisher no esté
+# configurado en npmjs.com, cae al token PRAGMA_NPM_AUTH_TOKEN; cuando lo esté, ese secreto se puede borrar.
 name: Publish npm package
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Build, test and publish
-    runs-on: ubuntu-latest
-
+  ci:
+    name: CI
     permissions:
       contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      publish: true
 
-    env:
-      NPM_REGISTRY_URL: ${{ secrets.PRAGMA_NPM_REGISTRY_URL }}
+  security:
+    name: Seguridad
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+      pull-requests: write
+    uses: ./.github/workflows/security.yml
 
+  publish:
+    name: Publicar en npm
+    needs: [ci, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Trusted Publishing y provenance
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '20'
-          registry-url: ${{ env.NPM_REGISTRY_URL }}
-          scope: '@pragmasa'
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
           cache: npm
 
-      - name: Install dependencies
+      # Trusted Publishing exige npm 11.5.1 o superior.
+      - name: Actualizar npm
+        run: npm install --global npm@11
+
+      - name: Instalar dependencias
         run: npm ci
 
       - name: Build
         run: npm run build
 
-      - name: Run tests
-        run: npm test
-
-      - name: Validate package contents
+      - name: Validar el contenido del paquete
         run: npm pack --dry-run
 
-      - name: Publish package
-        run: npm publish --access public
+      - name: Revisar si la versión ya está publicada
+        id: version
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "${NAME}@${VERSION} ya existe en npm; no se publica de nuevo."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar
+        if: steps.version.outputs.published == 'false'
+        run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PRAGMA_NPM_AUTH_TOKEN }}
